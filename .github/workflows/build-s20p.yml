@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: 25.12
           submodules: recursive
@@ -51,10 +51,18 @@ jobs:
         run: |
           make -j$(nproc) || make -j1 V=s
 
+      - name: Check build output
+        if: always() && inputs.skip_build != 'true'
+        run: |
+          ls -la bin/targets/mediatek/filogic || true
+          find bin/targets -maxdepth 4 -type f || true
+
       - name: Upload firmware artifacts
         if: always() && inputs.skip_build != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: immortalwrt-clx_s20p-bin
-          path: bin/targets/mediatek/filogic/*
-          if-no-files-found: ignore
+          path: |
+            bin/targets/mediatek/filogic/**
+            !bin/targets/mediatek/filogic/packages/**
+          if-no-files-found: error
